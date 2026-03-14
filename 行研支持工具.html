@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>行研支持工具 - 券商机构业务营销助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* 华泰证券风格配色 */
+            --ht-primary: #003D8F;
+            --ht-primary-light: #0056b3;
+            --ht-primary-dark: #002a6b;
+            --ht-gold: #D4AF37;
+            --ht-gold-light: #E5C158;
+            --ht-orange: #FF6B35;
+            --ht-bg-light: #f0f4fa;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(145deg, #e8ecf3 0%, #d4dde8 50%, #c5d1e0 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--ht-primary);
+            font-size: 32px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #5a6a7a;
+            font-size: 14px;
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 61, 143, 0.08), 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 61, 143, 0.06);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ht-primary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--ht-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 6px;
+        }
+        
+        label .required {
+            color: var(--ht-orange);
+            margin-left: 2px;
+        }
+        
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            padding: 12px 14px;
+            border: 2px solid #e0e5ec;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #fafbfc;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--ht-primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(0, 61, 143, 0.08);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        
+        .radio-item,
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #f0f3f7;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+            border: 2px solid transparent;
+        }
+        
+        .radio-item:hover,
+        .checkbox-item:hover {
+            background: #e5eaf0;
+            border-color: var(--ht-primary-light);
+        }
+        
+        .radio-item input,
+        .checkbox-item input {
+            cursor: pointer;
+        }
+        
+        .radio-item.selected {
+            background: var(--ht-primary);
+            color: #fff;
+            border-color: var(--ht-primary);
+        }
+        
+        .checkbox-item.selected {
+            background: var(--ht-gold);
+            color: #fff;
+            border-color: var(--ht-gold);
+        }
+        
+        .hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--ht-primary) 0%, var(--ht-primary-light) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 61, 143, 0.35);
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .output-section {
+            display: none;
+        }
+        
+        .output-section.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .btn-copy {
+            padding: 10px 20px;
+            background: var(--ht-gold);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-copy:hover {
+            background: var(--ht-gold-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+        
+        .btn-copy.copied {
+            background: #27ae60;
+        }
+        
+        .output-content {
+            background: linear-gradient(180deg, #fafbfc 0%, #f5f7fa 100%);
+            border-radius: 10px;
+            padding: 24px;
+            font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            border: 1px solid #e0e5ec;
+            border-left: 4px solid var(--ht-gold);
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+        }
+        
+        .divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #c5d1e0, transparent);
+        }
+        
+        .divider span {
+            background: #fff;
+            padding: 0 20px;
+            color: var(--ht-primary);
+            font-size: 12px;
+            font-weight: 600;
+            position: relative;
+            letter-spacing: 2px;
+        }
+        
+        /* 提示框样式 */
+        .info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(0, 61, 143, 0.08);
+            color: var(--ht-primary);
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        
+        .warning-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--ht-orange);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                padding: 20px 15px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 行研支持工具</h1>
+            <p>基于「纯研究支持型」模板，快速生成结构化的研究需求单</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">📝 填写研究需求</div>
+            
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>研究主题 <span class="required">*</span></label>
+                    <input type="text" id="theme" placeholder="如：XX行业近期并购趋势 / XX公司可比公司分析">
+                </div>
+                
+                <div class="form-group">
+                    <label>深度要求</label>
+                    <div class="radio-group" id="depthGroup">
+                        <label class="radio-item">
+                            <input type="radio" name="depth" value="概览式"> 概览式
+                        </label>
+                        <label class="radio-item selected">
+                            <input type="radio" name="depth" value="深度分析" checked> 深度分析
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="depth" value="数据详实型"> 数据详实型
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>时间范围</label>
+                    <select id="timeRange">
+                        <option value="近1个月">近1个月</option>
+                        <option value="近3个月" selected>近3个月</option>
+                        <option value="近6个月">近6个月</option>
+                        <option value="今年以来">今年以来</option>
+                        <option value="近一年">近一年</option>
+                        <option value="自定义">自定义</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>目标受众</label>
+                    <div class="radio-group" id="audienceGroup">
+                        <label class="radio-item">
+                            <input type="radio" name="audience" value="客户高管"> 客户高管
+                        </label>
+                        <label class="radio-item selected">
+                            <input type="radio" name="audience" value="客户董办" checked> 客户董办
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="audience" value="内部领导"> 内部领导
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="audience" value="团队培训"> 团队培训
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>用途</label>
+                    <div class="checkbox-group" id="usageGroup">
+                        <label class="checkbox-item selected">
+                            <input type="checkbox" value="拜访话题准备" checked> 拜访话题准备
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="内部汇报"> 内部汇报
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="客户交流材料"> 客户交流材料
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>篇幅限制</label>
+                    <div class="radio-group" id="lengthGroup">
+                        <label class="radio-item">
+                            <input type="radio" name="length" value="3分钟可讲完"> 3分钟讲完
+                        </label>
+                        <label class="radio-item selected">
+                            <input type="radio" name="length" value="一页纸" checked> 一页纸
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="length" value="详细报告"> 详细报告
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>信息获取限制</label>
+                    <div class="radio-group" id="sourceGroup">
+                        <label class="radio-item selected">
+                            <input type="radio" name="source" value="可联网搜索" checked> 可联网搜索
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="source" value="仅限知识库"> 仅限知识库
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="source" value="用户提供资料为主"> 用户提供资料为主
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>关联客户</label>
+                    <input type="text" id="relatedClient" placeholder="如：XX公司（股票代码）">
+                    <span class="hint">便于结合客户持仓/行业做关联分析</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>截止时间</label>
+                    <input type="text" id="deadline" placeholder="如：明天上午拜访用 / 本周五内部汇报">
+                </div>
+                
+                <div class="form-group">
+                    <label>竞对标需求</label>
+                    <div class="radio-group" id="competitorGroup">
+                        <label class="radio-item">
+                            <input type="radio" name="competitor" value="需要"> 需要
+                        </label>
+                        <label class="radio-item selected">
+                            <input type="radio" name="competitor" value="不需要" checked> 不需要
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="competitorNamesGroup" style="display:none;">
+                    <label>对标券商</label>
+                    <input type="text" id="competitorNames" placeholder="如：中金公司、中信证券">
+                </div>
+                
+                <div class="form-group">
+                    <label>投资建议需求</label>
+                    <div class="radio-group" id="adviceGroup">
+                        <label class="radio-item">
+                            <input type="radio" name="advice" value="需要"> 需要
+                        </label>
+                        <label class="radio-item selected">
+                            <input type="radio" name="advice" value="不需要" checked> 不需要
+                        </label>
+                    </div>
+                    <span class="hint" id="adviceHint" style="display:none;">
+                        <span class="warning-badge">⚠️ 需合规审核</span>
+                    </span>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>补充说明</label>
+                    <textarea id="notes" placeholder="如有其他特殊要求，请在此补充..."></textarea>
+                </div>
+            </div>
+            
+            <div class="divider"><span>GENERATE</span></div>
+            
+            <button class="btn-primary" onclick="generateOutput()">生成研究需求单</button>
+        </div>
+        
+        <div class="card output-section" id="outputSection">
+            <div class="output-header">
+                <div class="card-title" style="margin:0;border:none;padding:0;">📋 生成的研究需求单</div>
+                <button class="btn-copy" id="copyBtn" onclick="copyOutput()">复制内容</button>
+            </div>
+            <div class="output-content" id="outputContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化单选/多选样式
+        document.querySelectorAll('.radio-group input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const group = this.closest('.radio-group');
+                group.querySelectorAll('.radio-item').forEach(item => item.classList.remove('selected'));
+                this.closest('.radio-item').classList.add('selected');
+            });
+        });
+        
+        document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                this.closest('.checkbox-item').classList.toggle('selected', this.checked);
+            });
+        });
+        
+        // 竞对标联动
+        document.querySelectorAll('input[name="competitor"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('competitorNamesGroup').style.display = 
+                    this.value === '需要' ? 'flex' : 'none';
+            });
+        });
+        
+        // 投资建议提示
+        document.querySelectorAll('input[name="advice"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('adviceHint').style.display = 
+                    this.value === '需要' ? 'block' : 'none';
+            });
+        });
+        
+        function generateOutput() {
+            const theme = document.getElementById('theme').value.trim();
+            if (!theme) {
+                alert('请填写研究主题');
+                document.getElementById('theme').focus();
+                return;
+            }
+            
+            const depth = document.querySelector('input[name="depth"]:checked').value;
+            const timeRange = document.getElementById('timeRange').value;
+            const audience = document.querySelector('input[name="audience"]:checked').value;
+            const length = document.querySelector('input[name="length"]:checked').value;
+            const source = document.querySelector('input[name="source"]:checked').value;
+            const relatedClient = document.getElementById('relatedClient').value.trim();
+            const deadline = document.getElementById('deadline').value.trim();
+            const competitor = document.querySelector('input[name="competitor"]:checked').value;
+            const competitorNames = document.getElementById('competitorNames').value.trim();
+            const advice = document.querySelector('input[name="advice"]:checked').value;
+            const notes = document.getElementById('notes').value.trim();
+            
+            const usageChecked = document.querySelectorAll('#usageGroup input:checked');
+            const usage = Array.from(usageChecked).map(cb => cb.value).join(' / ');
+            
+            let output = `【行研支持】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+一、需求信息
+▪ 研究主题：${theme}
+▪ 深度要求：${depth}
+▪ 时间范围：${timeRange}
+▪ 目标受众：${audience}
+▪ 用途：${usage || '未指定'}
+▪ 篇幅限制：${length}
+▪ 信息获取：${source}`;
+            
+            if (relatedClient) {
+                output += `\n▪ 关联客户：${relatedClient}`;
+            }
+            
+            if (deadline) {
+                output += `\n▪ 截止时间：${deadline}`;
+            }
+            
+            output += `\n▪ 竞对标需求：${competitor}`;
+            if (competitor === '需要' && competitorNames) {
+                output += `（对标：${competitorNames}）`;
+            }
+            
+            output += `\n▪ 投资建议：${advice}`;
+            if (advice === '需要') {
+                output += ` ⚠️ 需合规审核`;
+            }
+            
+            if (notes) {
+                output += `\n\n二、补充说明\n${notes}`;
+            }
+            
+            output += `\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【输出结构参考】
+
+一、核心结论（30秒版本）
+   ▪ 适合开场白直接引用
+
+二、关键数据与案例（3-5个）
+   ▪ ${timeRange}内的行业关键数据
+   ▪ 典型案例及标注数据来源
+
+三、政策/监管动态
+   ▪ 影响行业资本动作的新规
+
+四、可比公司动态
+   ▪ 同行业上市公司的资本运作
+`;
+            
+            if (usage && usage.includes('拜访')) {
+                output += `
+五、拜访话题建议
+   ▪ 3-5个可自然切入的话题
+   ▪ 客户可能的反应及回应建议
+`;
+            }
+            
+            output += `
+六、风险提示
+   ▪ 数据时效性及来源局限性
+   ▪ ${advice === '需要' ? '投资建议需经合规审核后方可对外提供' : '内部参考，对外需谨慎表述'}
+`;
+            
+            if (competitor === '需要') {
+                output += `
+七、竞对观点对比
+   ▪ 主要券商对该主题的观点梳理
+   ▪ 我司差异化呈现建议
+`;
+            }
+            
+            document.getElementById('outputContent').textContent = output;
+            document.getElementById('outputSection').classList.add('show');
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function copyOutput() {
+            const content = document.getElementById('outputContent').textContent;
+            navigator.clipboard.writeText(content).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '✓ 已复制';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '复制内容';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
